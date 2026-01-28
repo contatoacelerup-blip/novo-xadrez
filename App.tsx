@@ -125,6 +125,7 @@ const LoginScreen = ({ loading }: { loading: boolean }) => {
           email: emailOrUser,
           password,
           options: {
+            emailRedirectTo: window.location.origin, // Ensure user comes back to this app
             data: {
               username,
               city,
