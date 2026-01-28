@@ -1,0 +1,7 @@
+{
+  "name": "Xadrez Pará",
+  "description": "O aplicativo oficial de Xadrez do Pará. Jogue online, organize torneios e converse com nosso assistente IA. Patrocínio: Gráfica Tip.",
+  "requestFramePermissions": [
+    "microphone"
+  ]
+}
