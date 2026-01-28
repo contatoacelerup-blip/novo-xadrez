@@ -489,12 +489,21 @@ const App: React.FC = () => {
 
   // Check active session on load
   useEffect(() => {
+    // Failsafe timeout: force stop loading after 8 seconds
+    const timeoutId = setTimeout(() => {
+      setAppLoading(false);
+      console.warn("Loading timed out - forcing app load");
+    }, 8000);
+
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (session) {
         fetchUserProfile(session.user.id, session.user.email || '');
       } else {
         setAppLoading(false);
       }
+    }).catch(err => {
+      console.error("Session check failed", err);
+      setAppLoading(false);
     });
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
@@ -503,14 +512,24 @@ const App: React.FC = () => {
       }
 
       if (session) {
-        fetchUserProfile(session.user.id, session.user.email || '');
+        // If we are already loaded and just switching/updating session, we might not want to full-screen load
+        // But for initial load, fetchUserProfile handles turning off loading
+        if (appLoading) {
+          fetchUserProfile(session.user.id, session.user.email || '');
+        } else {
+          // Background update if needed, or just set user
+          // Optional: update user state without full reload
+        }
       } else {
         setCurrentUser(null);
         setAppLoading(false);
       }
     });
 
-    return () => subscription.unsubscribe();
+    return () => {
+      clearTimeout(timeoutId);
+      subscription.unsubscribe();
+    };
   }, []);
 
   const fetchUserProfile = async (userId: string, email: string) => {
@@ -574,10 +593,35 @@ const App: React.FC = () => {
     setCurrentUser(null);
   };
 
+  // Loading Screen Wrapper with manual escape hatch
+  const [showReset, setShowReset] = useState(false);
+  useEffect(() => {
+    let t: any;
+    if (appLoading) {
+      t = setTimeout(() => setShowReset(true), 5000); // Show reset button after 5s
+    } else {
+      setShowReset(false);
+    }
+    return () => clearTimeout(t);
+  }, [appLoading]);
+
+  const handleForceReset = async () => {
+    await supabase.auth.signOut();
+    window.location.reload();
+  };
+
   if (appLoading) {
     return (
-      <div className="min-h-screen bg-black flex items-center justify-center">
+      <div className="min-h-screen bg-black flex flex-col items-center justify-center gap-4">
         <div className="text-agil-orange animate-pulse font-bold text-xl">Carregando Xadrez Pará...</div>
+        {showReset && (
+          <button
+            onClick={handleForceReset}
+            className="text-gray-500 text-xs hover:text-white underline mt-4 transition-colors"
+          >
+            Demorando muito? Tentar novamente
+          </button>
+        )}
       </div>
     );
   }
