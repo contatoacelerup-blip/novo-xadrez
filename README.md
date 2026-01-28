@@ -1,20 +1,31 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# Xadrez Pará
 
-# Run and deploy your AI Studio app
+A comunidade oficial de enxadristas do Pará.
 
-This contains everything you need to run your app locally.
+## Desenvolvimento
 
-View your app in AI Studio: https://ai.studio/apps/drive/1P_Yc0S9bGrWo5Q6O5_wU2gs1YaE-rucM
+Para rodar localmente:
 
-## Run Locally
+1. Instale as dependências:
+   ```bash
+   npm install
+   ```
 
-**Prerequisites:**  Node.js
+2. Crie um arquivo `.env` com as chaves do Supabase:
+   ```
+   VITE_SUPABASE_URL=sua_url
+   VITE_SUPABASE_ANON_KEY=sua_chave
+   ```
 
+3. Inicie o servidor:
+   ```bash
+   npm run dev
+   ```
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+## Hospedagem na Vercel
+
+1. Importe este repositório na Vercel.
+2. Nas configurações do projeto ("Environment Variables"), adicione:
+   - `VITE_SUPABASE_URL`
+   - `VITE_SUPABASE_ANON_KEY`
+3. O `vercel.json` incluído já configura o roteamento para aplicações SPA (React/Vite).
