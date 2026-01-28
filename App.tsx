@@ -30,7 +30,7 @@ const OnlinePlayerCard: React.FC<{ player: any, onChallenge: (id: string) => voi
         </div>
       </div>
     </div>
-    <button 
+    <button
       onClick={() => onChallenge(player.id)}
       className="bg-agil-orange text-black text-xs font-bold px-4 py-2 rounded-md hover:bg-white transition-colors uppercase"
     >
@@ -44,18 +44,18 @@ const InstantChallengeCard = ({ onPlay }: { onPlay: () => void }) => (
   <div className="bg-gradient-to-br from-[#ff6600] to-[#cc4400] rounded-2xl p-8 relative overflow-hidden shadow-glow-strong h-full min-h-[400px] flex flex-col justify-center">
     {/* Decorative Elements */}
     <div className="absolute -right-10 -bottom-10 opacity-20">
-       <svg width="300" height="300" viewBox="0 0 24 24" fill="black"><path d="M19,22H5V20H19V22M17,2H13.5C12.5,2 11,2.5 10,4C9,5.5 8,9 8,9L6,8L4,10C4,10 7,12 8,14C9,16 9,18 9,18L7,20H17L19,18C19,18 18,13 19,10C20,7 19,2 17,2Z" /></svg>
+      <svg width="300" height="300" viewBox="0 0 24 24" fill="black"><path d="M19,22H5V20H19V22M17,2H13.5C12.5,2 11,2.5 10,4C9,5.5 8,9 8,9L6,8L4,10C4,10 7,12 8,14C9,16 9,18 9,18L7,20H17L19,18C19,18 18,13 19,10C20,7 19,2 17,2Z" /></svg>
     </div>
-    
+
     <div className="relative z-10 max-w-md">
       <h2 className="text-5xl font-display font-bold text-white italic leading-none mb-2 transform -skew-x-6">
-        DESAFIO<br/>INSTANTÂNEO
+        DESAFIO<br />INSTANTÂNEO
       </h2>
       <p className="text-black/80 font-medium text-lg mb-8 max-w-xs leading-snug">
         Jogue agora com jogadores de todas as regiões do Pará em partidas rápidas.
       </p>
-      
-      <button 
+
+      <button
         onClick={onPlay}
         className="bg-black text-white px-8 py-4 rounded-lg font-bold text-lg hover:scale-105 transition-transform flex items-center gap-2 shadow-xl"
       >
@@ -69,22 +69,22 @@ const InstantChallengeCard = ({ onPlay }: { onPlay: () => void }) => (
 // 3. Tournament Creator Widget (Right Column)
 const QuickTournamentWidget = () => (
   <div className="bg-agil-card rounded-2xl p-8 border border-white/5 h-full min-h-[400px] flex flex-col items-center justify-center text-center relative overflow-hidden">
-     <div className="mb-6 p-4 bg-black/50 rounded-full border border-white/10">
-       <Trophy size={32} className="text-agil-orange" />
-     </div>
-     
-     <h3 className="text-2xl font-display font-bold text-white italic mb-2">NOVO TORNEIO</h3>
-     <p className="text-gray-500 text-sm mb-8 px-4">
-       Formato Round Robin: Cada ponto conta para o ranking estadual.
-     </p>
+    <div className="mb-6 p-4 bg-black/50 rounded-full border border-white/10">
+      <Trophy size={32} className="text-agil-orange" />
+    </div>
 
-     <div className="grid grid-cols-3 gap-3 w-full max-w-xs mb-8">
-       {['3p', '4p', '5p', '6p', '7p', '8p'].map(p => (
-         <button key={p} className="bg-black border border-white/10 text-gray-400 hover:text-white hover:border-agil-orange py-2 rounded font-bold text-sm transition-colors">
-           {p}
-         </button>
-       ))}
-     </div>
+    <h3 className="text-2xl font-display font-bold text-white italic mb-2">NOVO TORNEIO</h3>
+    <p className="text-gray-500 text-sm mb-8 px-4">
+      Formato Round Robin: Cada ponto conta para o ranking estadual.
+    </p>
+
+    <div className="grid grid-cols-3 gap-3 w-full max-w-xs mb-8">
+      {['3p', '4p', '5p', '6p', '7p', '8p'].map(p => (
+        <button key={p} className="bg-black border border-white/10 text-gray-400 hover:text-white hover:border-agil-orange py-2 rounded font-bold text-sm transition-colors">
+          {p}
+        </button>
+      ))}
+    </div>
   </div>
 );
 
@@ -124,24 +124,24 @@ const LoginScreen = ({ loading }: { loading: boolean }) => {
         const { data: authData, error: authError } = await supabase.auth.signUp({
           email: emailOrUser,
           password,
+          options: {
+            data: {
+              username,
+              city,
+              avatar_url: `https://ui-avatars.com/api/?name=${username}&background=ff6600&color=000&bold=true`,
+            }
+          }
         });
 
         if (authError) throw authError;
 
-        if (authData.user) {
-          const { error: profileError } = await supabase.from('profiles').insert({
-             id: authData.user.id,
-             username,
-             city,
-             email: emailOrUser,
-             avatar_url: `https://ui-avatars.com/api/?name=${username}&background=ff6600&color=000&bold=true`,
-             status: 'online'
-          });
-
-          if (profileError) {
-             console.error("Erro ao criar perfil:", profileError);
-             throw new Error("Conta criada, mas houve um erro ao salvar o perfil.");
-          }
+        if (authData.user && authData.session) {
+          // Auto-login success (if email confirmation is off)
+          // Profile is created by trigger
+        } else if (authData.user && !authData.session) {
+          // Email confirmation required
+          setSuccessMessage("Conta criada! Verifique seu e-mail para confirmar.");
+          return;
         }
       } else if (authMode === 'login') {
         // LOGIN FLOW (Email OR Username)
@@ -168,11 +168,11 @@ const LoginScreen = ({ loading }: { loading: boolean }) => {
       } else if (authMode === 'recovery') {
         // RECOVERY FLOW
         if (!emailOrUser.includes('@')) throw new Error("Por favor, insira seu e-mail cadastrado.");
-        
+
         const { error } = await supabase.auth.resetPasswordForEmail(emailOrUser, {
           redirectTo: window.location.origin, // Redirects back to the app
         });
-        
+
         if (error) throw error;
         setSuccessMessage("Link de recuperação enviado! Verifique seu e-mail.");
       }
@@ -196,25 +196,25 @@ const LoginScreen = ({ loading }: { loading: boolean }) => {
 
       <div className="bg-agil-card/80 backdrop-blur-xl border border-white/10 rounded-2xl p-8 max-w-md w-full shadow-2xl relative z-10 animate-fade-in">
         <div className="text-center mb-8">
-           <div className="h-20 w-20 bg-black rounded-full mx-auto mb-4 flex items-center justify-center border-2 border-agil-orange p-3 shadow-glow">
-             <svg viewBox="0 0 24 24" fill="white" className="w-full h-full">
-                <path d="M19,22H5V20H19V22M17,2H13.5C12.5,2 11,2.5 10,4C9,5.5 8,9 8,9L6,8L4,10C4,10 7,12 8,14C9,16 9,18 9,18L7,20H17L19,18C19,18 18,13 19,10C20,7 19,2 17,2Z" />
-             </svg>
-           </div>
-           <h1 className="text-3xl font-display font-bold text-white italic mb-1 tracking-tight">XADREZ <span className="text-agil-orange">PARÁ</span></h1>
-           <p className="text-gray-500 font-medium text-sm">A comunidade oficial de enxadristas.</p>
+          <div className="h-20 w-20 bg-black rounded-full mx-auto mb-4 flex items-center justify-center border-2 border-agil-orange p-3 shadow-glow">
+            <svg viewBox="0 0 24 24" fill="white" className="w-full h-full">
+              <path d="M19,22H5V20H19V22M17,2H13.5C12.5,2 11,2.5 10,4C9,5.5 8,9 8,9L6,8L4,10C4,10 7,12 8,14C9,16 9,18 9,18L7,20H17L19,18C19,18 18,13 19,10C20,7 19,2 17,2Z" />
+            </svg>
+          </div>
+          <h1 className="text-3xl font-display font-bold text-white italic mb-1 tracking-tight">XADREZ <span className="text-agil-orange">PARÁ</span></h1>
+          <p className="text-gray-500 font-medium text-sm">A comunidade oficial de enxadristas.</p>
         </div>
 
         {/* Auth Mode Tabs (Only show for Login/Register) */}
         {authMode !== 'recovery' && (
           <div className="flex mb-6 bg-black p-1 rounded-lg border border-white/10">
-            <button 
+            <button
               onClick={() => setAuthMode('login')}
               className={`flex-1 py-2 text-sm font-bold rounded-md transition-all ${authMode === 'login' ? 'bg-agil-card text-white border border-white/10' : 'text-gray-500 hover:text-white'}`}
             >
               ENTRAR
             </button>
-            <button 
+            <button
               onClick={() => setAuthMode('register')}
               className={`flex-1 py-2 text-sm font-bold rounded-md transition-all ${authMode === 'register' ? 'bg-agil-card text-white border border-white/10' : 'text-gray-500 hover:text-white'}`}
             >
@@ -225,7 +225,7 @@ const LoginScreen = ({ loading }: { loading: boolean }) => {
 
         {/* Back Button for Recovery */}
         {authMode === 'recovery' && (
-          <button 
+          <button
             onClick={() => setAuthMode('login')}
             className="mb-4 text-gray-500 hover:text-white flex items-center gap-2 text-sm font-bold transition-colors"
           >
@@ -234,107 +234,107 @@ const LoginScreen = ({ loading }: { loading: boolean }) => {
         )}
 
         <form onSubmit={handleAuth} className="space-y-4">
-           {authMode === 'register' && (
-             <>
-               <div>
-                 <label className="block text-[10px] font-bold text-gray-500 uppercase mb-1 ml-1">Nome de Usuário</label>
-                 <div className="relative">
-                   <UserIcon size={16} className="absolute left-3 top-3.5 text-gray-500" />
-                   <input 
-                     className="w-full bg-black border border-gray-800 p-3 pl-10 rounded-lg text-white focus:border-agil-orange focus:outline-none focus:ring-1 focus:ring-agil-orange transition-all font-medium text-sm" 
-                     placeholder="Ex: MestreTucupi"
-                     value={username}
-                     onChange={e => setUsername(e.target.value)}
-                     required
-                   />
-                 </div>
-               </div>
-               
-               <div>
-                 <label className="block text-[10px] font-bold text-gray-500 uppercase mb-1 ml-1">Cidade</label>
-                 <div className="relative">
-                    <MapPin size={16} className="absolute left-3 top-3.5 text-gray-500" />
-                    <select 
-                        className="w-full bg-black border border-gray-800 p-3 pl-10 rounded-lg text-white focus:border-agil-orange focus:outline-none transition-all text-sm appearance-none"
-                        value={city}
-                        onChange={e => setCity(e.target.value)}
-                    >
-                      {PARA_CITIES.map(c => <option key={c} value={c}>{c}</option>)}
-                    </select>
-                 </div>
-               </div>
-             </>
-           )}
+          {authMode === 'register' && (
+            <>
+              <div>
+                <label className="block text-[10px] font-bold text-gray-500 uppercase mb-1 ml-1">Nome de Usuário</label>
+                <div className="relative">
+                  <UserIcon size={16} className="absolute left-3 top-3.5 text-gray-500" />
+                  <input
+                    className="w-full bg-black border border-gray-800 p-3 pl-10 rounded-lg text-white focus:border-agil-orange focus:outline-none focus:ring-1 focus:ring-agil-orange transition-all font-medium text-sm"
+                    placeholder="Ex: MestreTucupi"
+                    value={username}
+                    onChange={e => setUsername(e.target.value)}
+                    required
+                  />
+                </div>
+              </div>
 
-           <div>
-             <label className="block text-[10px] font-bold text-gray-500 uppercase mb-1 ml-1">
-               {authMode === 'register' || authMode === 'recovery' ? 'Email' : 'Email ou Usuário'}
-             </label>
-             <div className="relative">
-               <Mail size={16} className="absolute left-3 top-3.5 text-gray-500" />
-               <input 
-                 type={authMode === 'register' || authMode === 'recovery' ? "email" : "text"}
-                 className="w-full bg-black border border-gray-800 p-3 pl-10 rounded-lg text-white focus:border-agil-orange focus:outline-none focus:ring-1 focus:ring-agil-orange transition-all font-medium text-sm" 
-                 placeholder={authMode === 'login' ? "seu@email.com ou usuario" : "seu@email.com"}
-                 value={emailOrUser}
-                 onChange={e => setEmailOrUser(e.target.value)}
-                 required
-               />
-             </div>
-           </div>
+              <div>
+                <label className="block text-[10px] font-bold text-gray-500 uppercase mb-1 ml-1">Cidade</label>
+                <div className="relative">
+                  <MapPin size={16} className="absolute left-3 top-3.5 text-gray-500" />
+                  <select
+                    className="w-full bg-black border border-gray-800 p-3 pl-10 rounded-lg text-white focus:border-agil-orange focus:outline-none transition-all text-sm appearance-none"
+                    value={city}
+                    onChange={e => setCity(e.target.value)}
+                  >
+                    {PARA_CITIES.map(c => <option key={c} value={c}>{c}</option>)}
+                  </select>
+                </div>
+              </div>
+            </>
+          )}
 
-           {authMode !== 'recovery' && (
-             <div>
-               <div className="flex justify-between items-center mb-1 ml-1">
-                 <label className="block text-[10px] font-bold text-gray-500 uppercase">Senha</label>
-                 {authMode === 'login' && (
-                   <button 
+          <div>
+            <label className="block text-[10px] font-bold text-gray-500 uppercase mb-1 ml-1">
+              {authMode === 'register' || authMode === 'recovery' ? 'Email' : 'Email ou Usuário'}
+            </label>
+            <div className="relative">
+              <Mail size={16} className="absolute left-3 top-3.5 text-gray-500" />
+              <input
+                type={authMode === 'register' || authMode === 'recovery' ? "email" : "text"}
+                className="w-full bg-black border border-gray-800 p-3 pl-10 rounded-lg text-white focus:border-agil-orange focus:outline-none focus:ring-1 focus:ring-agil-orange transition-all font-medium text-sm"
+                placeholder={authMode === 'login' ? "seu@email.com ou usuario" : "seu@email.com"}
+                value={emailOrUser}
+                onChange={e => setEmailOrUser(e.target.value)}
+                required
+              />
+            </div>
+          </div>
+
+          {authMode !== 'recovery' && (
+            <div>
+              <div className="flex justify-between items-center mb-1 ml-1">
+                <label className="block text-[10px] font-bold text-gray-500 uppercase">Senha</label>
+                {authMode === 'login' && (
+                  <button
                     type="button"
                     onClick={() => setAuthMode('recovery')}
                     className="text-[10px] text-agil-orange hover:underline font-bold"
-                   >
-                     Esqueci minha senha
-                   </button>
-                 )}
-               </div>
-               <div className="relative">
-                 <Lock size={16} className="absolute left-3 top-3.5 text-gray-500" />
-                 <input 
-                   type="password"
-                   className="w-full bg-black border border-gray-800 p-3 pl-10 rounded-lg text-white focus:border-agil-orange focus:outline-none focus:ring-1 focus:ring-agil-orange transition-all font-medium text-sm" 
-                   placeholder="******"
-                   value={password}
-                   onChange={e => setPassword(e.target.value)}
-                   required
-                 />
-               </div>
-             </div>
-           )}
+                  >
+                    Esqueci minha senha
+                  </button>
+                )}
+              </div>
+              <div className="relative">
+                <Lock size={16} className="absolute left-3 top-3.5 text-gray-500" />
+                <input
+                  type="password"
+                  className="w-full bg-black border border-gray-800 p-3 pl-10 rounded-lg text-white focus:border-agil-orange focus:outline-none focus:ring-1 focus:ring-agil-orange transition-all font-medium text-sm"
+                  placeholder="******"
+                  value={password}
+                  onChange={e => setPassword(e.target.value)}
+                  required
+                />
+              </div>
+            </div>
+          )}
 
-           {errorMessage && (
-             <div className="bg-red-500/10 border border-red-500/50 text-red-400 text-xs p-3 rounded-lg text-center animate-fade-in">
-               {errorMessage}
-             </div>
-           )}
+          {errorMessage && (
+            <div className="bg-red-500/10 border border-red-500/50 text-red-400 text-xs p-3 rounded-lg text-center animate-fade-in">
+              {errorMessage}
+            </div>
+          )}
 
-           {successMessage && (
-             <div className="bg-green-500/10 border border-green-500/50 text-green-400 text-xs p-3 rounded-lg text-center animate-fade-in">
-               {successMessage}
-             </div>
-           )}
+          {successMessage && (
+            <div className="bg-green-500/10 border border-green-500/50 text-green-400 text-xs p-3 rounded-lg text-center animate-fade-in">
+              {successMessage}
+            </div>
+          )}
 
-           <button 
-             type="submit"
-             disabled={isLoading}
-             className="w-full bg-agil-orange text-black font-bold py-3.5 rounded-lg hover:bg-white transition-all shadow-glow mt-2 uppercase tracking-wider disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
-           >
-             {isLoading ? (
-               <span className="animate-pulse">Processando...</span>
-             ) : (
-               authMode === 'register' ? 'Cadastrar e Jogar' : 
-               authMode === 'recovery' ? 'Enviar Link' : 'Entrar na Arena'
-             )}
-           </button>
+          <button
+            type="submit"
+            disabled={isLoading}
+            className="w-full bg-agil-orange text-black font-bold py-3.5 rounded-lg hover:bg-white transition-all shadow-glow mt-2 uppercase tracking-wider disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
+          >
+            {isLoading ? (
+              <span className="animate-pulse">Processando...</span>
+            ) : (
+              authMode === 'register' ? 'Cadastrar e Jogar' :
+                authMode === 'recovery' ? 'Enviar Link' : 'Entrar na Arena'
+            )}
+          </button>
         </form>
       </div>
     </div>
@@ -369,42 +369,42 @@ const UpdatePasswordScreen = ({ onCancel }: { onCancel: () => void }) => {
 
   return (
     <div className="min-h-screen bg-[#050505] flex items-center justify-center p-4">
-       <div className="bg-agil-card/90 border border-white/10 rounded-2xl p-8 max-w-md w-full shadow-2xl">
-         <h2 className="text-2xl font-bold text-white mb-4 flex items-center gap-2">
-           <KeyRound className="text-agil-orange" /> Nova Senha
-         </h2>
-         <p className="text-gray-400 text-sm mb-6">Digite sua nova senha abaixo para recuperar o acesso.</p>
-         
-         <form onSubmit={handleUpdate} className="space-y-4">
-           <div>
-             <label className="block text-[10px] font-bold text-gray-500 uppercase mb-1 ml-1">Nova Senha</label>
-             <input 
-               type="password"
-               className="w-full bg-black border border-gray-800 p-3 rounded-lg text-white focus:border-agil-orange focus:outline-none transition-all" 
-               placeholder="******"
-               value={password}
-               onChange={e => setPassword(e.target.value)}
-               required
-               minLength={6}
-             />
-           </div>
+      <div className="bg-agil-card/90 border border-white/10 rounded-2xl p-8 max-w-md w-full shadow-2xl">
+        <h2 className="text-2xl font-bold text-white mb-4 flex items-center gap-2">
+          <KeyRound className="text-agil-orange" /> Nova Senha
+        </h2>
+        <p className="text-gray-400 text-sm mb-6">Digite sua nova senha abaixo para recuperar o acesso.</p>
 
-           {error && <div className="text-red-400 text-xs p-2 bg-red-900/20 rounded border border-red-500/20">{error}</div>}
-           {message && <div className="text-green-400 text-xs p-2 bg-green-900/20 rounded border border-green-500/20">{message}</div>}
+        <form onSubmit={handleUpdate} className="space-y-4">
+          <div>
+            <label className="block text-[10px] font-bold text-gray-500 uppercase mb-1 ml-1">Nova Senha</label>
+            <input
+              type="password"
+              className="w-full bg-black border border-gray-800 p-3 rounded-lg text-white focus:border-agil-orange focus:outline-none transition-all"
+              placeholder="******"
+              value={password}
+              onChange={e => setPassword(e.target.value)}
+              required
+              minLength={6}
+            />
+          </div>
 
-           <button 
-             type="submit"
-             disabled={loading}
-             className="w-full bg-agil-orange text-black font-bold py-3 rounded-lg hover:bg-white transition-colors"
-           >
-             {loading ? 'Atualizando...' : 'Definir Nova Senha'}
-           </button>
-           
-           {!loading && !message && (
-             <button type="button" onClick={onCancel} className="w-full text-gray-500 text-xs hover:text-white py-2">Cancelar</button>
-           )}
-         </form>
-       </div>
+          {error && <div className="text-red-400 text-xs p-2 bg-red-900/20 rounded border border-red-500/20">{error}</div>}
+          {message && <div className="text-green-400 text-xs p-2 bg-green-900/20 rounded border border-green-500/20">{message}</div>}
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full bg-agil-orange text-black font-bold py-3 rounded-lg hover:bg-white transition-colors"
+          >
+            {loading ? 'Atualizando...' : 'Definir Nova Senha'}
+          </button>
+
+          {!loading && !message && (
+            <button type="button" onClick={onCancel} className="w-full text-gray-500 text-xs hover:text-white py-2">Cancelar</button>
+          )}
+        </form>
+      </div>
     </div>
   );
 };
@@ -462,16 +462,16 @@ const GameBoard = ({ timeControl, onExit }: { timeControl: number, onExit: () =>
       </div>
 
       <div className="w-full max-w-[500px] aspect-square border-8 border-agil-card rounded-lg overflow-hidden shadow-2xl relative">
-        <Chessboard 
-          position={game.fen()} 
+        <Chessboard
+          position={game.fen()}
           onPieceDrop={onDrop}
           boardOrientation="white"
-          customDarkSquareStyle={{ backgroundColor: '#ff6600' }} 
+          customDarkSquareStyle={{ backgroundColor: '#ff6600' }}
           customLightSquareStyle={{ backgroundColor: '#1a1a1a' }}
           customBoardStyle={{ borderRadius: '4px', boxShadow: '0 5px 15px rgba(0,0,0,0.5)' }}
         />
       </div>
-      
+
       <div className="mt-8 bg-agil-card border border-white/10 px-6 py-3 rounded-full text-white font-display font-bold tracking-widest uppercase">
         {gameStatus}
       </div>
@@ -481,7 +481,7 @@ const GameBoard = ({ timeControl, onExit }: { timeControl: number, onExit: () =>
 
 const App: React.FC = () => {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
-  const [currentPage, setCurrentPage] = useState('home'); 
+  const [currentPage, setCurrentPage] = useState('home');
   const [activeTimeControl, setActiveTimeControl] = useState<number>(10);
   const [onlineUsers, setOnlineUsers] = useState<User[]>([]);
   const [appLoading, setAppLoading] = useState(true);
@@ -501,7 +501,7 @@ const App: React.FC = () => {
       if (event === 'PASSWORD_RECOVERY') {
         setShowPasswordUpdate(true);
       }
-      
+
       if (session) {
         fetchUserProfile(session.user.id, session.user.email || '');
       } else {
@@ -520,7 +520,7 @@ const App: React.FC = () => {
         .select('*')
         .eq('id', userId)
         .single();
-      
+
       if (data) {
         setCurrentUser({
           id: data.id,
@@ -554,7 +554,7 @@ const App: React.FC = () => {
     // Realtime subscription
     const channel = supabase.channel('public:profiles')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles' }, (payload) => {
-         fetchUsers(); // Simple refresh on any change
+        fetchUsers(); // Simple refresh on any change
       })
       .subscribe();
 
@@ -592,28 +592,28 @@ const App: React.FC = () => {
   }
 
   return (
-    <Layout 
-      currentUser={currentUser} 
-      onNavigate={setCurrentPage} 
+    <Layout
+      currentUser={currentUser}
+      onNavigate={setCurrentPage}
       onLogout={handleLogout}
       currentPage={currentPage}
     >
       <div className="h-full">
-        
+
         {currentPage === 'home' && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 h-[calc(100vh-140px)]">
-            
+
             {/* COLUMN 1: PLAYERS & CHAT (Left - span 3) */}
             <div className="lg:col-span-3 flex flex-col gap-6 h-full overflow-hidden">
               {/* Online Players Widget */}
               <div className="bg-black/40 border border-white/5 rounded-2xl flex-1 flex flex-col overflow-hidden">
                 <div className="p-4 border-b border-white/5 flex justify-between items-center">
-                   <h3 className="text-agil-textGray font-bold text-xs uppercase tracking-widest flex items-center gap-2">
-                     <Users size={14} className="text-agil-orange" /> Pará Online
-                   </h3>
-                   <div className="bg-agil-card border border-white/10 px-2 py-1 rounded text-[10px] text-white flex items-center gap-1 cursor-pointer">
-                     Todas <ChevronDown size={10} />
-                   </div>
+                  <h3 className="text-agil-textGray font-bold text-xs uppercase tracking-widest flex items-center gap-2">
+                    <Users size={14} className="text-agil-orange" /> Pará Online
+                  </h3>
+                  <div className="bg-agil-card border border-white/10 px-2 py-1 rounded text-[10px] text-white flex items-center gap-1 cursor-pointer">
+                    Todas <ChevronDown size={10} />
+                  </div>
                 </div>
                 <div className="p-4 overflow-y-auto custom-scrollbar flex-1">
                   {onlineUsers.length === 0 ? (
@@ -628,25 +628,25 @@ const App: React.FC = () => {
 
               {/* Chat Mini Widget */}
               <div className="bg-black/40 border border-white/5 rounded-2xl h-1/3 flex flex-col overflow-hidden">
-                 <div className="p-3 border-b border-white/5 bg-agil-card/50">
-                    <h3 className="text-agil-textGray font-bold text-xs uppercase tracking-widest flex items-center gap-2">
-                     <MessageSquare size={14} className="text-agil-orange" /> Chat do Estado
-                   </h3>
-                 </div>
-                 <div className="flex-1 overflow-hidden">
-                    <Chat currentUser={currentUser} />
-                 </div>
+                <div className="p-3 border-b border-white/5 bg-agil-card/50">
+                  <h3 className="text-agil-textGray font-bold text-xs uppercase tracking-widest flex items-center gap-2">
+                    <MessageSquare size={14} className="text-agil-orange" /> Chat do Estado
+                  </h3>
+                </div>
+                <div className="flex-1 overflow-hidden">
+                  <Chat currentUser={currentUser} />
+                </div>
               </div>
             </div>
 
             {/* COLUMN 2: HERO ACTION (Center - span 5) */}
             <div className="lg:col-span-5 h-full">
-               <InstantChallengeCard onPlay={() => setCurrentPage('game')} />
+              <InstantChallengeCard onPlay={() => setCurrentPage('game')} />
             </div>
 
             {/* COLUMN 3: TOURNAMENTS (Right - span 4) */}
             <div className="lg:col-span-4 h-full">
-               <QuickTournamentWidget />
+              <QuickTournamentWidget />
             </div>
 
           </div>
@@ -655,26 +655,26 @@ const App: React.FC = () => {
         {currentPage === 'game' && (
           <GameBoard timeControl={activeTimeControl} onExit={() => setCurrentPage('home')} />
         )}
-        
+
         {currentPage === 'tournaments' && <TournamentManager currentUser={currentUser} />}
 
         {currentPage === 'profile' && (
-           <div className="flex items-center justify-center h-full">
-             <div className="bg-agil-card p-12 rounded-3xl border border-white/5 text-center shadow-2xl">
-               <div className="relative inline-block">
-                 <img src={currentUser.avatarUrl} className="w-40 h-40 rounded-full mx-auto mb-6 border-4 border-agil-orange p-1 bg-black" />
-                 <div className="absolute bottom-2 right-2 bg-green-500 text-black text-xs font-bold px-3 py-1 rounded-full border-2 border-black">ONLINE</div>
-               </div>
-               <h2 className="text-4xl font-display font-bold text-white italic">{currentUser.username}</h2>
-               <p className="text-agil-orange font-mono text-2xl mt-2 font-bold tracking-widest">{currentUser.rating} MMR</p>
-               <p className="text-gray-500 mt-2 font-medium uppercase text-sm tracking-wide">{currentUser.city}, Pará</p>
-               <p className="text-gray-600 mt-4 text-xs">{currentUser.email}</p>
-             </div>
-           </div>
+          <div className="flex items-center justify-center h-full">
+            <div className="bg-agil-card p-12 rounded-3xl border border-white/5 text-center shadow-2xl">
+              <div className="relative inline-block">
+                <img src={currentUser.avatarUrl} className="w-40 h-40 rounded-full mx-auto mb-6 border-4 border-agil-orange p-1 bg-black" />
+                <div className="absolute bottom-2 right-2 bg-green-500 text-black text-xs font-bold px-3 py-1 rounded-full border-2 border-black">ONLINE</div>
+              </div>
+              <h2 className="text-4xl font-display font-bold text-white italic">{currentUser.username}</h2>
+              <p className="text-agil-orange font-mono text-2xl mt-2 font-bold tracking-widest">{currentUser.rating} MMR</p>
+              <p className="text-gray-500 mt-2 font-medium uppercase text-sm tracking-wide">{currentUser.city}, Pará</p>
+              <p className="text-gray-600 mt-4 text-xs">{currentUser.email}</p>
+            </div>
+          </div>
         )}
 
       </div>
-      
+
       {/* Voice Assistant Overlay */}
       <VoiceAssistant />
     </Layout>
